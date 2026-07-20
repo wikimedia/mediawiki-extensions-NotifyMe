@@ -46,7 +46,7 @@ class NullEvent implements INotificationEvent {
 	 * @return UserIdentity
 	 */
 	public function getAgent(): UserIdentity {
-		return User::newSystemUser( 'MediaWiki default', [ 'steal' => true ] );
+		return User::newSystemUser( User::MAINTENANCE_SCRIPT_USER, [ 'steal' => true ] );
 	}
 
 	/**
