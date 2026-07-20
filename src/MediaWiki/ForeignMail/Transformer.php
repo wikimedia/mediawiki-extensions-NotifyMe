@@ -72,7 +72,7 @@ class Transformer implements UserMailerTransformMessageHook {
 
 				$body = $this->mailContentProvider->wrap(
 					$body,
-					User::newSystemUser( 'MediaWiki default' )
+					User::newSystemUser( User::MAINTENANCE_SCRIPT_USER, [ 'steal' => true ] )
 				);
 
 				$headers['Content-type'] = 'text/html; charset=UTF-8';
