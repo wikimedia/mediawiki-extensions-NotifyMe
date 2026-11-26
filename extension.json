@@ -149,6 +149,11 @@
 					}
 				}
 			}
+		},
+		"BlueSpiceWikiFarm": {
+			"PreInstanceDeletionCommandFactories": {
+				"dropnotifications": "MediaWiki\\Extension\\NotifyMe\\WikiFarm\\DropNotificationsOnDelete::factory"
+			}
 		}
 	},
 	"ServiceWiringFiles": [
@@ -413,6 +418,10 @@
 	"config": {
 		"NotifyMeUseWikiFilter": {
 			"value": false
+		},
+		"NotifyMeDefaultWikiId": {
+			"value": null,
+			"description": "Wiki ID to use for notifications if no wiki is specified in the notification"
 		}
 	},
 	"load_composer_autoloader": true,

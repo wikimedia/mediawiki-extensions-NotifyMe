@@ -1,5 +1,6 @@
 <?php
 
+use MediaWiki\Extension\NotifyMe\ForeignNotification;
 use MediaWiki\Extension\NotifyMe\Storage\NotificationStore;
 use MediaWiki\Extension\NotifyMe\Storage\WebNotificationQueryStore;
 use MediaWiki\Maintenance\Maintenance;
@@ -22,11 +23,22 @@ class UpdateWebNotificationQueryStore extends Maintenance {
 		$this->output( "Querying notifications\n" );
 		/** @var NotificationStore $notificationStore */
 		$notificationStore = $this->getServiceContainer()->getService( 'NotifyMe.Store' );
-		// TODO: Batches
-		$notifications = $notificationStore->forChannel( 'web' )->query();
 
+		$notifications = $notificationStore
+			->forChannel( 'web' )
+			->forWikiId( \MediaWiki\WikiMap\WikiMap::getCurrentWikiId() )
+			->query();
+
+		if ( empty( $notifications ) ) {
+			$this->output( "No notifications found\n" );
+			return;
+		}
 		$this->output( "Updating query store for " . count( $notifications ) . " notifications\n" );
 		foreach ( $notifications as $notification ) {
+			if ( $notification instanceof ForeignNotification ) {
+				// Only process notifications for current wiki
+				continue;
+			}
 			$queryStore->add( $notification );
 		}
 		$this->output( "Done\n" );

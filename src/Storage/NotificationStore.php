@@ -108,6 +108,15 @@ class NotificationStore {
 	}
 
 	/**
+	 * @param string $wikiId
+	 * @return $this
+	 */
+	public function forWikiId( string $wikiId ): self {
+		$this->conditions['ni_wiki_id'] = $wikiId;
+		return $this;
+	}
+
+	/**
 	 * Query helper
 	 * @return $this
 	 */
@@ -305,7 +314,9 @@ class NotificationStore {
 		$expired = $dbw->newSelectQueryBuilder()
 			->select( 'ne_id' )
 			->from( 'notifications_event' )
-			->where( [ 'ne_timestamp >' . $dbw->addQuotes( $latestTimestamp->format( 'YmdHis' ) ) ] )
+			->where( [
+				$dbw->expr( 'ne_timestamp', '<', $dbw->timestamp( $latestTimestamp->getTimestamp() ) )
+			] )
 			->fetchResultSet();
 		$expiredIds = [];
 		foreach ( $expired as $row ) {
@@ -325,6 +336,42 @@ class NotificationStore {
 		$this->hookContainer->run( 'NotifyMeCleanupOld', [ $expiredIds, $this->wikiId, $latestTimestamp ] );
 
 		return $dbw->affectedRows();
+	}
+
+	/**
+	 * @return void
+	 * @throws Exception
+	 */
+	public function clearAll() {
+		if ( !defined( 'DO_MAINTENANCE' ) ) {
+			throw new Exception( 'This method can only be called from maintenance scripts' );
+		}
+
+		$dbw = $this->loadBalancer->getConnection( DB_PRIMARY );
+		$eventIds = $dbw->newSelectQueryBuilder()
+			->select( 'ni_event_id' )
+			->from( 'notifications_instance' )
+			->where( [ 'ni_wiki_id' => $this->wikiId ] )
+			->caller( __METHOD__ )
+			->fetchFieldValues();
+
+		if ( empty( $eventIds ) ) {
+			return;
+		}
+
+		$dbw->startAtomic( __METHOD__ );
+		$dbw->newDeleteQueryBuilder()
+			->delete( 'notifications_instance' )
+			->where( [ 'ni_wiki_id' => $this->wikiId ] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$dbw->newDeleteQueryBuilder()
+			->delete( 'notifications_event' )
+			->where( [ 'ne_id' => array_unique( $eventIds ) ] )
+			->caller( __METHOD__ )
+			->execute();
+		$dbw->endAtomic( __METHOD__ );
 	}
 
 	/**
