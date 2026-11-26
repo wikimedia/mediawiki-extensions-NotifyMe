@@ -24,6 +24,9 @@ use Wikimedia\Rdbms\ILoadBalancer;
 use Wikimedia\Rdbms\IResultWrapper;
 
 class WebNotificationQueryStore {
+
+	public const SEARCH_IN_WIKIS_ALL = '*';
+
 	/** @var ILoadBalancer */
 	private $loadBalancer;
 
@@ -125,7 +128,7 @@ class WebNotificationQueryStore {
 		if ( $this->config->get( 'NotifyMeUseWikiFilter' ) === true ) {
 			$buckets = [
 				new TitleBucket( $this->getTotalCount( $status, $user ) ),
-				new SourceWikiBucket( $this->hookContainer, $this, $user, $status )
+				new SourceWikiBucket( $this->hookContainer, $this->config, $this, $user, $status )
 			];
 		}
 
@@ -192,6 +195,7 @@ class WebNotificationQueryStore {
 		}
 		$db = $this->loadBalancer->getConnection( DB_REPLICA );
 		$conds[] = 'ni_event_type IN (' . $db->makeList( $eventTypes ) . ')';
+		$this->addWikiIdCondition( $conds );
 
 		return $db->newSelectQueryBuilder()
 			->table( 'notifications_web_query_store', 'nwqs' )
@@ -240,6 +244,8 @@ class WebNotificationQueryStore {
 		if ( $forStatus !== 'all' ) {
 			$conds['nwqs_status'] = $forStatus;
 		}
+
+		$this->addWikiIdCondition( $conds );
 
 		return $db->newSelectQueryBuilder()
 			->table( 'notifications_web_query_store', 'nwqs' )
@@ -333,6 +339,20 @@ class WebNotificationQueryStore {
 			] )
 			->caller( __METHOD__ )
 			->execute();
+	}
+
+	/**
+	 * @param array &$conds
+	 * @return void
+	 */
+	private function addWikiIdCondition( array &$conds ): void {
+		if ( !isset( $conds['nwqs_wiki_id'] ) ) {
+			$wikis = [ static::SEARCH_IN_WIKIS_ALL ];
+			$this->hookContainer->run( 'NotifyMeSearchInWikis', [ &$wikis ] );
+			if ( is_array( $wikis ) && !in_array( static::SEARCH_IN_WIKIS_ALL, $wikis ) && !empty( $wikis ) ) {
+				$conds['nwqs_wiki_id'] = $wikis;
+			}
+		}
 	}
 
 	/**

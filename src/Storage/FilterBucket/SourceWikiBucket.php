@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\NotifyMe\Storage\FilterBucket;
 
+use MediaWiki\Config\Config;
 use MediaWiki\Extension\NotifyMe\Storage\WebNotificationQueryStore;
 use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Language\RawMessage;
@@ -16,12 +17,14 @@ class SourceWikiBucket extends FilterBucket {
 
 	/**
 	 * @param HookContainer $hookContainer
+	 * @param Config $config
 	 * @param WebNotificationQueryStore $store
 	 * @param UserIdentity $forUser
 	 * @param string $forStatus
 	 */
 	public function __construct(
 		private readonly HookContainer $hookContainer,
+		private readonly Config $config,
 		WebNotificationQueryStore $store,
 		UserIdentity $forUser,
 		string $forStatus = 'all'
@@ -110,10 +113,14 @@ class SourceWikiBucket extends FilterBucket {
 	protected function query(): array {
 		$res = $this->store->rawQuery( $this->forUser, $this->forStatus, [ 'nwqs_wiki_id' ] );
 
+		$defaultWikiId = $this->config->get( 'NotifyMeDefaultWikiId' ) ?? null;
+		if ( !$defaultWikiId ) {
+			$defaultWikiId = $this->wikiId;
+		}
 		$counts = [ $this->wikiId => 0 ];
 		foreach ( $res as $row ) {
 			if ( !$row->nwqs_wiki_id ) {
-				$counts[$this->wikiId]++;
+				$counts[$defaultWikiId]++;
 				continue;
 			}
 			if ( !isset( $counts[$row->nwqs_wiki_id] ) ) {
