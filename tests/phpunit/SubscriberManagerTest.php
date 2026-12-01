@@ -17,7 +17,7 @@ class SubscriberManagerTest extends TestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\NotifyMe\SubscriberManager::getSubscribers
-	 * @dataProvider getProviders
+	 * @dataProvider provideSubscribers
 	 */
 	public function testGetSubscribers( $providers, $expected, INotificationEvent $event ) {
 		$bucketProvider = $this->createMock( BucketProvider::class );
@@ -37,7 +37,7 @@ class SubscriberManagerTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	public function getProviders(): array {
+	public function provideSubscribers(): array {
 		$agent = $this->createMock( User::class );
 		$agent->method( 'isRegistered' )->willReturn( true );
 		$agent->method( 'getId' )->willReturn( 10 );
