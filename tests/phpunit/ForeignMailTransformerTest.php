@@ -45,15 +45,15 @@ class ForeignMailTransformerTest extends TestCase {
 		$this->assertSame( $expected, $input );
 	}
 
-	public function provideData() {
+	public static function provideData() {
 		return [
 			'generic' => [
-				'input' => $this->getText( 'plaintextGeneric.txt' ),
-				'expected' => $this->getText( 'htmlGeneric.html' ),
+				'input' => self::getText( 'plaintextGeneric.txt' ),
+				'expected' => self::getText( 'htmlGeneric.html' ),
 			],
 			'reset-pass' => [
-				'input' => $this->getText( 'plaintextResetPass.txt' ),
-				'expected' => $this->getText( 'htmlResetPass.html' ),
+				'input' => self::getText( 'plaintextResetPass.txt' ),
+				'expected' => self::getText( 'htmlResetPass.html' ),
 			],
 		];
 	}
@@ -129,7 +129,7 @@ class ForeignMailTransformerTest extends TestCase {
 		$this->assertStringContainsString( base64_encode( 'cid-image-data' ), $body );
 	}
 
-	private function getText( string $string ) {
+	private static function getText( string $string ) {
 		return trim( file_get_contents( __DIR__ . '/data/' . $string ) );
 	}
 

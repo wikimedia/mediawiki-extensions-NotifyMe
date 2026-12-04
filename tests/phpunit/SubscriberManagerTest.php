@@ -19,7 +19,20 @@ class SubscriberManagerTest extends TestCase {
 	 * @covers \MediaWiki\Extension\NotifyMe\SubscriberManager::getSubscribers
 	 * @dataProvider provideSubscribers
 	 */
-	public function testGetSubscribers( $providers, $expected, INotificationEvent $event ) {
+	public function testGetSubscribers( $providers, $expected, $event ) {
+		$userMocks = $this->getUserMocks();
+		foreach ( $providers as &$users ) {
+			$users = $this->getProviderMock( array_map( static fn ( $user ) => $userMocks[$user], $users ) );
+		}
+		foreach ( $expected as &$item ) {
+			$item['user'] = $userMocks[$item['user']];
+		}
+		[ $agent, $subscriber ] = $event;
+		$event = $this->getEventMock(
+			$userMocks[$agent],
+			$subscriber ? array_map( static fn ( $user ) => $userMocks[$user], $subscriber ) : $subscriber
+		);
+
 		$bucketProvider = $this->createMock( BucketProvider::class );
 		$bucketProvider->method( 'getEventBuckets' )->willReturn( [ 'foo' ] );
 		$manager = new SubscriberManager( $providers, $bucketProvider );
@@ -34,10 +47,7 @@ class SubscriberManagerTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @return array[]
-	 */
-	public function provideSubscribers(): array {
+	private function getUserMocks() {
 		$agent = $this->createMock( User::class );
 		$agent->method( 'isRegistered' )->willReturn( true );
 		$agent->method( 'getId' )->willReturn( 10 );
@@ -57,35 +67,47 @@ class SubscriberManagerTest extends TestCase {
 		$nonExistingUser->method( 'getName' )->willReturn( 'NonExistingUser' );
 
 		return [
+			'agent' => $agent,
+			'existingUser1' => $existingUser1,
+			'existingUser2' => $existingUser2,
+			'nonExistingUser' => $nonExistingUser,
+		];
+	}
+
+	/**
+	 * @return array[]
+	 */
+	public static function provideSubscribers(): array {
+		return [
 			[
 				[
-					'provider1' => $this->getProviderMock( [ $agent, $existingUser1, $existingUser2 ] ),
-					'provider2' => $this->getProviderMock( [ $existingUser1, $agent, $nonExistingUser ] ),
+					'provider1' => [ 'agent', 'existingUser1', 'existingUser2' ],
+					'provider2' => [ 'existingUser1', 'agent', 'nonExistingUser' ],
 				],
 				[
 					[
-						'user' => $existingUser1,
+						'user' => 'existingUser1',
 						'providers' => [ 'provider1', 'provider2' ],
 					],
 					[
-						'user' => $existingUser2,
+						'user' => 'existingUser2',
 						'providers' => [ 'provider1' ],
 					],
 				],
-				$this->getEventMock( $agent, null ),
+				[ 'agent', null ],
 			],
 			[
 				[
-					'provider1' => $this->getProviderMock( [ $existingUser1, $existingUser2 ] ),
-					'provider2' => $this->getProviderMock( [ $existingUser1, $nonExistingUser, $agent ] ),
+					'provider1' => [ 'existingUser1', 'existingUser2' ],
+					'provider2' => [ 'existingUser1', 'nonExistingUser', 'agent' ],
 				],
 				[
 					[
-						'user' => $existingUser1,
+						'user' => 'existingUser1',
 						'providers' => [ 'provider1', 'provider2' ],
 					],
 				],
-				$this->getEventMock( $agent, [ $existingUser1 ] ),
+				[ 'agent', [ 'existingUser1' ] ],
 			]
 		];
 	}
