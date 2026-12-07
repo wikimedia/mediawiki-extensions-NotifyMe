@@ -46,6 +46,14 @@ class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
 			"$dir/db/$dbType/notifications_web_query_store_patch_wiki_id.sql"
 		);
 
+		$updater->addExtensionUpdate( [
+			'modifyField',
+			'notifications_instance',
+			'ni_event_id',
+			"$dir/db/$dbType/notifications_instance_patch_event_id_int.sql",
+			true
+		] );
+
 		$updater->addPostDatabaseUpdateMaintenance(
 			AddDefaultMailTemplates::class
 		);

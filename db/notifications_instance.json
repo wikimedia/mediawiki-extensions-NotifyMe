@@ -22,9 +22,9 @@
 			},
 			{
 				"name": "ni_event_id",
-				"type": "binary",
+				"type": "integer",
 				"options": {
-					"length": 255,
+					"unsigned": true,
 					"notnull": true
 				}
 			},
