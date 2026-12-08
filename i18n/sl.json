@@ -14,5 +14,7 @@
 	"notifyme-sample-data-link-1": "Ogled razlike",
 	"notifyme-notification-center-filter-label-categories-none": "Ni kategorij",
 	"notifyme-notification-tester-field-event": "Dogodek",
-	"notifyme-ui-dialog-popup-table-event-label": "Dogodek"
+	"notifyme-ui-dialog-popup-table-event-label": "Dogodek",
+	"notifyme-notification-tester-field-target-user": "Ciljni uporabnik",
+	"notifyme-ui-edit": "Uredi"
 }
