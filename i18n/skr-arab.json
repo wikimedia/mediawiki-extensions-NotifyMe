@@ -1,10 +1,12 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"notifyme-desc": "اطلاع نامے",
+	"notifyme-subscriber-provider-preferences-desc": "اطلاع مرکز توں سبسکرائب کیتا ڳیا",
 	"notifyme-link-label-view-page": "ورقہ ݙیکھو",
 	"notifyme-link-label-diff": "فرق ݙیکھو",
 	"notifyme-bucket-recent-events-label": "حالیہ سرگرمی",
@@ -37,6 +39,8 @@
 	"notifyme-notification-center-filter-label-categories": "ونکیاں",
 	"notifyme-notification-center-filter-label-namespaces-none": "مین",
 	"notifyme-notification-center-filter-label-categories-none": "کوئی ونکی کائنی",
+	"notifyme-event-user-group-added-key-desc": "ورتکار گروہ شامل کیتا ڳیا",
+	"notifyme-event-user-group-removed-key-desc": "ورتکار گروہ ہٹایا ڳیا",
 	"notifyme-notifications-mega-menu-title": "اطلاع نامے",
 	"notifyme-notification-tester-field-agent": "عامل",
 	"notifyme-notification-tester-field-title": "ورقہ",
