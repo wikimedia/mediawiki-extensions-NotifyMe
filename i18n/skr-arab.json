@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"notifyme-desc": "اطلاع نامے",
@@ -58,5 +59,8 @@
 	"notifyme-ui-dialog-popup-table-event-label": "ایونٹ",
 	"notifyme-ui-dialog-popup-table-desc-label": "تفصیل",
 	"notifyme-arbitrary-event-action-message-label": "سنیہا",
-	"notifyme-notification-center-filter-label-source": "وکی"
+	"notifyme-notification-center-filter-label-source": "وکی",
+	"notifyme-subscriber-provider-preferences-desc": "اطلاع مرکز توں سبسکرائب کیتا ڳیا",
+	"notifyme-event-user-group-added-key-desc": "ورتکار گروہ شامل کیتا ڳیا",
+	"notifyme-event-user-group-removed-key-desc": "ورتکار گروہ ہٹایا ڳیا"
 }
